@@ -96,7 +96,7 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 ## 📁 Repository Structure
 
 ```text
-├── P06_CMSID1_CMSID2_CMSID3.ipynb   # Google Colab Keras notebook (Exp 0–6, Grad-CAM, Cross-Dataset)
+├── Brain_Tumor_MRI_Detection.ipynb  # Google Colab Keras notebook (Exp 0–6, Grad-CAM, Cross-Dataset)
 ├── EXPERIMENT_LOG.md                # 1-page 5-column experiment log & research summary
 ├── colab_results.json               # Exported metrics & confusion matrices from Colab run
 ├── requirements.txt                 # Python dependencies for the FastAPI web studio
