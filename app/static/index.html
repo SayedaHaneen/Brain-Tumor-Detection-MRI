@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CortexAI — Neuro-Oncology MRI Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="toast-msg" id="toastMsg"></div>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">CX</div>
+        <div>
+          <h1>CortexAI · Neuro-Oncology Studio</h1>
+          <p>Project 06 · Multi-Class vs Binary MRI Generalisation</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-tab="diagnostics">Diagnostics</button>
+        <button class="nav-tab" data-tab="stress">Domain Stress &amp; Architecture</button>
+        <button class="nav-tab" data-tab="benchmarks">Benchmarks &amp; Cross-Dataset</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="dataStatusPill">
+          <span class="pulse-dot"></span>
+          <span id="dataStatusText">Engine Online</span>
+        </span>
+        <button class="btn btn-primary" id="importColabBtn" type="button">Import Colab JSON</button>
+        <input type="file" id="colabJsonInput" accept=".json" style="display:none;" />
+      </div>
+    </header>
+
+    <!-- TAB 1: DIAGNOSTICS -->
+    <section class="tab-view active" id="tab-diagnostics">
+      <div class="workspace-grid">
+        <!-- Left Anatomical Stage -->
+        <div class="card brain-stage">
+          <div class="stage-top-hud">
+            <div class="hud-chip-group" id="modeChips">
+              <button class="hud-chip active" data-mode="natural">Natural</button>
+              <button class="hud-chip" data-mode="hologram">Hologram</button>
+              <button class="hud-chip" data-mode="xray">Neural X-Ray</button>
+              <button class="hud-chip" data-mode="wireframe">Wireframe</button>
+            </div>
+            <div class="hud-chip-group">
+              <button class="hud-chip active" id="revealInsideBtn">Lobe Reveal: ON</button>
+              <button class="hud-chip" id="autoRotateBtn">Orbit: OFF</button>
+              <button class="hud-chip" id="resetCamBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="brainCanvas"></canvas>
+            <canvas id="brainOverlay"></canvas>
+          </div>
+
+          <div class="lobe-bar" id="lobeFocusBar">
+            <button class="hud-chip" data-lobe="frontal">Frontal</button>
+            <button class="hud-chip" data-lobe="parietal">Parietal</button>
+            <button class="hud-chip" data-lobe="temporal">Temporal</button>
+            <button class="hud-chip" data-lobe="occipital">Occipital</button>
+            <button class="hud-chip" data-lobe="pituitary">Pituitary</button>
+            <button class="hud-chip" data-lobe="cerebellum">Cerebellum</button>
+          </div>
+
+          <div class="stage-bottom-hud">
+            <div class="slice-controls">
+              <span class="badge">Cross-Section</span>
+              <div class="hud-chip-group" id="sliceAxisChips">
+                <button class="hud-chip active" data-axis="none">Full</button>
+                <button class="hud-chip" data-axis="axial">Axial</button>
+                <button class="hud-chip" data-axis="sagittal">Sagittal</button>
+                <button class="hud-chip" data-axis="coronal">Coronal</button>
+              </div>
+              <button class="hud-chip" id="cutawayBtn" style="background:rgba(15,22,35,0.9);border:1px solid var(--border-subtle);">Cutaway: OFF</button>
+              <label style="display:flex;align-items:center;gap:8px;color:var(--text-secondary);">
+                Depth
+                <input type="range" id="sliceSlider" min="-0.70" max="0.70" step="0.02" value="0.10" />
+                <span id="sliceVal" style="font-family:var(--font-mono);color:var(--accent-sky);">0.10</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right MRI Analyzer -->
+        <div class="diagnostics-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Scan Selection &amp; Upload</div>
+              <span class="badge badge-emerald" id="scanStateBadge">Ready</span>
+            </div>
+
+            <div class="alert-banner" id="uploadErrorBanner"></div>
+
+            <div class="dropzone" id="mriDropzone">
+              <div class="dropzone-text">
+                <strong>Drop Brain MRI image (.jpg, .png, .bmp)</strong>
+                <span id="uploadedFileName">Or select a reference scan below to localize its region</span>
+              </div>
+              <button class="btn btn-primary" id="uploadMriBtn" type="button">Select File</button>
+              <input type="file" id="mriFileInput" accept="image/*" style="display:none;" />
+            </div>
+
+            <div class="sample-strip" id="sampleStrip"></div>
+            <div class="uploaded-strip" id="uploadedStrip"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="scanSourceTitle">Scan Analysis</div>
+                <div style="font-size:12px;color:var(--text-secondary);" id="scanGroundTruth">Case Study</div>
+              </div>
+              <div class="map-switcher" id="mapSwitcher">
+                <button class="map-tab active" data-map="gradcam">Grad-CAM</button>
+                <button class="map-tab" data-map="edge">Edges</button>
+                <button class="map-tab" data-map="asym">Asymmetry</button>
+              </div>
+            </div>
+
+            <div class="diagnosis-banner" id="diagnosisBanner">
+              <div class="diagnosis-head">
+                <div class="diagnosis-title" id="diagTitle">Awaiting Scan...</div>
+                <span class="badge" id="diagRegionBadge">—</span>
+              </div>
+              <div class="diagnosis-desc" id="diagSummary">—</div>
+            </div>
+
+            <div class="mri-dual-grid">
+              <div class="mri-frame">
+                <img id="mriInputImg" alt="MRI Input" />
+                <div class="mri-frame-label">Input Scan (128×128)</div>
+              </div>
+              <div class="mri-frame">
+                <img id="mriFeatureImg" alt="Feature Map" />
+                <div class="mri-frame-label" id="featureMapLabel">Grad-CAM Attention</div>
+              </div>
+            </div>
+
+            <div class="threshold-bar">
+              <span>Decision Threshold: <strong id="thresholdVal">0.50</strong></span>
+              <input type="range" id="thresholdSlider" min="0.20" max="0.85" step="0.05" value="0.50" style="flex:1;max-width:230px;" />
+            </div>
+
+            <div class="model-duel-grid">
+              <div class="duel-box">
+                <h4>4-Class CNN (Softmax → Binary)</h4>
+                <div class="duel-pred" id="fourClassPred">—</div>
+                <div class="duel-sub">Converted: <strong id="fourClassConverted" style="color:var(--text-primary);">—</strong></div>
+                <div class="prob-list" id="fourClassProbList"></div>
+              </div>
+
+              <div class="duel-box">
+                <h4>Direct Binary CNN (Sigmoid)</h4>
+                <div class="duel-pred" id="binaryPred">—</div>
+                <div class="duel-sub">Tumour Score: <strong id="binaryScoreTxt" style="color:var(--text-primary);">—</strong></div>
+                <div class="prob-list" id="binaryProbList"></div>
+                <div style="margin-top:12px;font-size:12px;color:var(--text-secondary);line-height:1.5;" id="duelInsight"></div>
+              </div>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="tele-item"><label>Resolution</label><strong id="telRes">—</strong></div>
+              <div class="tele-item"><label>Mean Gray</label><strong id="telMean">—</strong></div>
+              <div class="tele-item"><label>Contrast σ</label><strong id="telStd">—</strong></div>
+              <div class="tele-item"><label>Asymmetry</label><strong id="telAsym">—</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOMAIN STRESS & ARCHITECTURE -->
+    <section class="tab-view" id="tab-stress">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Cross-Dataset Domain Stress Simulator</div>
+            <button class="btn" id="resetStressBtn" type="button" style="padding:6px 12px;font-size:12px;">Reset</button>
+          </div>
+          <p class="card-subtitle">
+            Apply scanner shifts (brightness, contrast, noise, external borders) to the active MRI and watch how 4-Class vs Binary predictions respond in real time.
+          </p>
+
+          <div class="stress-controls">
+            <div class="stress-item">
+              <label>Brightness Shift <strong id="stBrightVal">0</strong></label>
+              <input type="range" id="stBright" min="-45" max="45" step="5" value="0" style="width:100%;" />
+            </div>
+            <div class="stress-item">
+              <label>Contrast Gain <strong id="stContrastVal">1.00×</strong></label>
+              <input type="range" id="stContrast" min="0.60" max="1.60" step="0.05" value="1.00" style="width:100%;" />
+            </div>
+            <div class="stress-item">
+              <label>Scanner Noise (σ) <strong id="stNoiseVal">0</strong></label>
+              <input type="range" id="stNoise" min="0" max="30" step="2" value="0" style="width:100%;" />
+            </div>
+            <div class="stress-item">
+              <label>Border Artifact <strong id="stBorderVal">0%</strong></label>
+              <input type="range" id="stBorder" min="0" max="1" step="0.1" value="0" style="width:100%;" />
+            </div>
+          </div>
+
+          <div class="mri-dual-grid">
+            <div class="mri-frame">
+              <img id="stressPreviewImg" alt="Perturbed MRI" />
+              <div class="mri-frame-label">Perturbed MRI Input</div>
+            </div>
+            <div class="mri-frame">
+              <img id="stressGradcamImg" alt="Perturbed Grad-CAM" />
+              <div class="mri-frame-label">Shifted Attention Map</div>
+            </div>
+          </div>
+
+          <div class="model-duel-grid">
+            <div class="duel-box">
+              <h4>4-Class Under Stress</h4>
+              <div class="duel-pred" id="stress4Pred">—</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);" id="stress4Sub">—</div>
+            </div>
+            <div class="duel-box">
+              <h4>Direct Binary Under Stress</h4>
+              <div class="duel-pred" id="stressBinPred">—</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);" id="stressBinSub">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Keras CNN Architecture Topology</div>
+            <span class="badge" id="simTotalParams">111,172 params</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <label style="font-size:12.5px;color:var(--text-secondary);">
+              Conv Blocks: <strong id="simBlocksVal" style="color:var(--accent-sky);">3</strong>
+              <input type="range" id="simBlocks" min="2" max="4" step="1" value="3" style="width:100%;margin-top:6px;" />
+            </label>
+            <label style="font-size:12.5px;color:var(--text-secondary);">
+              Dropout Rate: <strong id="simDropVal" style="color:var(--accent-sky);">0.40</strong>
+              <input type="range" id="simDrop" min="0" max="0.6" step="0.1" value="0.4" style="width:100%;margin-top:6px;" />
+            </label>
+            <label style="font-size:12.5px;color:var(--text-secondary);">
+              Kernel Size
+              <select id="simKernel" class="select-clean">
+                <option value="3" selected>3 × 3 (Standard)</option>
+                <option value="5">5 × 5 (Wider Field)</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;color:var(--text-secondary);">
+              Output Head
+              <select id="simHead" class="select-clean">
+                <option value="4" selected>4-Class Softmax (4 outputs)</option>
+                <option value="1">Binary Sigmoid (1 output)</option>
+              </select>
+            </label>
+          </div>
+
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer;color:var(--text-secondary);">
+            <input type="checkbox" id="simBN" checked />
+            Include BatchNormalization after each Conv2D
+          </label>
+
+          <div class="layer-pipeline" id="layerPipeline"></div>
+          <pre id="simCodeBox" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BENCHMARKS & CROSS-DATASET -->
+    <section class="tab-view" id="tab-benchmarks">
+      <div class="sync-banner" id="syncBanner">
+        <div>
+          <strong id="syncBannerTitle">Data Source: Baseline Reference</strong>
+          <div style="font-size:12px;color:var(--text-secondary);" id="syncBannerSub">Import colab_results.json from Colab to save your live numbers permanently.</div>
+        </div>
+        <button class="btn" id="resetColabBtn" type="button" style="display:none;">Reset to Reference</button>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Dataset Class Distribution</div>
+            <span class="badge">Main + Cross-Dataset</span>
+          </div>
+          <div id="datasetBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Validation vs Test Accuracy (Exp 0 → Exp 6)</div>
+            <span class="badge badge-emerald">Ablation Curve</span>
+          </div>
+          <svg id="expChartSvg" class="chart-box" viewBox="0 0 600 240"></svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">Controlled Experiment Log</div>
+          <span class="badge">Exp 0 – Exp 6</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="expLogTable">
+            <thead>
+              <tr>
+                <th>Exp #</th>
+                <th>What I changed</th>
+                <th>What I expect</th>
+                <th>Params</th>
+                <th>Val / Test Result</th>
+                <th>What I learned</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">4-Class Confusion Matrix (Main Test)</div>
+            <span class="badge badge-violet" id="cm4TopBadge">4 × 4 Matrix</span>
+          </div>
+          <div id="cm4Container"></div>
+          <p id="cm4Note" style="font-size:12.5px;color:var(--text-secondary);margin-top:12px;"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Main vs Cross-Dataset Transfer (Navoneel n=253)</div>
+            <span class="badge badge-rose">Zero-Shot</span>
+          </div>
+          <table class="data-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Dataset</th>
+                <th>Acc (%)</th>
+                <th>Prec (%)</th>
+                <th>Rec (%)</th>
+                <th>F1 (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div style="margin-top:16px;padding:14px;border-radius:10px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.20);font-size:13px;color:var(--text-secondary);line-height:1.6;">
+            <strong style="color:var(--accent-mint);display:block;margin-bottom:4px;">Research Conclusion</strong>
+            <span id="researchConclusionText">Loading conclusion...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Cross-Dataset Error Analysis (10 Misclassified Scans)</div>
+          <span class="badge badge-rose">Domain Shift Audit</span>
+        </div>
+        <div class="error-grid" id="errorGrid"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      CortexAI · BS (CS)-VII Deep Learning Project 06 · Academic &amp; Educational Research Only
+    </footer>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

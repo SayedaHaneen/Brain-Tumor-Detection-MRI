@@ -1,0 +1,222 @@
+{
+  "experiment_log": [
+    {
+      "Exp #": 0,
+      "What I changed": "Baseline: 2-block CNN, 3x3 kernel, no BN, no Dropout, no Aug (4-class)",
+      "What I expect": "Moderate baseline accuracy (~78-85%) with noticeable overfitting gap",
+      "Params": 28228,
+      "Epochs Run": 15,
+      "Time (s)": 172.2,
+      "Val Acc": 77.23,
+      "Test Acc": 68.5
+    },
+    {
+      "Exp #": 1,
+      "What I changed": "Add Dropout(0.4) before output layer",
+      "What I expect": "Reduced overfitting gap and higher validation/test accuracy than Exp 0",
+      "Params": 28228,
+      "Epochs Run": 15,
+      "Time (s)": 146.8,
+      "Val Acc": 76.43,
+      "Test Acc": 66.81
+    },
+    {
+      "Exp #": 2,
+      "What I changed": "Increase depth to 3 Conv blocks (32-64-128) + BatchNormalization",
+      "What I expect": "Significant accuracy jump (~88-93%) due to deeper hierarchical MRI features",
+      "Params": 111172,
+      "Epochs Run": 15,
+      "Time (s)": 156.3,
+      "Val Acc": 91.07,
+      "Test Acc": 86.19
+    },
+    {
+      "Exp #": 3,
+      "What I changed": "Change kernel_size from (3,3) to (5,5) on 3-block BN CNN",
+      "What I expect": "Slightly higher parameter count and similar or slightly lower fine-edge accuracy",
+      "Params": 276548,
+      "Epochs Run": 9,
+      "Time (s)": 101.1,
+      "Val Acc": 65.45,
+      "Test Acc": 62.44
+    },
+    {
+      "Exp #": 4,
+      "What I changed": "Add light Data Augmentation (Flip, Rotation 0.08, Zoom 0.08)",
+      "What I expect": "Stronger generalisation and reduced overfitting, helping cross-dataset robustness",
+      "Params": 111172,
+      "Epochs Run": 8,
+      "Time (s)": 94.8,
+      "Val Acc": 78.57,
+      "Test Acc": 67.37
+    },
+    {
+      "Exp #": 5,
+      "What I changed": "Binary Model (Tumour vs No Tumour) using exact same 3-block CNN",
+      "What I expect": "Very high Main Test binary accuracy (>94%), testing binary vs 4-class transfer",
+      "Params": 110785,
+      "Epochs Run": 10,
+      "Time (s)": 147.7,
+      "Val Acc": 95.09,
+      "Test Acc": 91.44
+    },
+    {
+      "Exp #": 6,
+      "What I changed": "Lower LR (0.0005) + ReduceLROnPlateau on 4-class 3-block augmented CNN",
+      "What I expect": "Smoother convergence and best 4-class test accuracy",
+      "Params": 111172,
+      "Epochs Run": 14,
+      "Time (s)": 160.6,
+      "Val Acc": 83.3,
+      "Test Acc": 70.75
+    }
+  ],
+  "comparison_table": [
+    {
+      "Model": "4-Class CNN (Converted)",
+      "Dataset": "Main Test (Masoud)",
+      "Accuracy (%)": 83.88,
+      "Precision (%)": 100.0,
+      "Recall (%)": 78.5,
+      "F1 (%)": 87.96
+    },
+    {
+      "Model": "Binary CNN (Direct)",
+      "Dataset": "Main Test (Masoud)",
+      "Accuracy (%)": 91.44,
+      "Precision (%)": 97.75,
+      "Recall (%)": 90.67,
+      "F1 (%)": 94.08
+    },
+    {
+      "Model": "4-Class CNN (Converted)",
+      "Dataset": "Cross-Dataset (Navoneel 253)",
+      "Accuracy (%)": 42.29,
+      "Precision (%)": 90.91,
+      "Recall (%)": 6.45,
+      "F1 (%)": 12.05
+    },
+    {
+      "Model": "Binary CNN (Direct)",
+      "Dataset": "Cross-Dataset (Navoneel 253)",
+      "Accuracy (%)": 50.99,
+      "Precision (%)": 77.19,
+      "Recall (%)": 28.39,
+      "F1 (%)": 41.51
+    }
+  ],
+  "confusion_matrix_4class": [
+    [
+      215,
+      66,
+      108,
+      11
+    ],
+    [
+      8,
+      190,
+      160,
+      42
+    ],
+    [
+      0,
+      0,
+      400,
+      0
+    ],
+    [
+      0,
+      37,
+      36,
+      327
+    ]
+  ],
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "error_analysis": [
+    {
+      "Case #": 1,
+      "File": "No16.jpg",
+      "True": "No Tumour",
+      "Predicted": "Tumour (meningioma)",
+      "Confidence (%)": 94.9,
+      "Reason": "Bright skull/frame border triggered false tumour activation"
+    },
+    {
+      "Case #": 2,
+      "File": "Y1.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 97.1,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 3,
+      "File": "Y100.JPG",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 99.6,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 4,
+      "File": "Y101.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 77.9,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 5,
+      "File": "Y102.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 99.5,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 6,
+      "File": "Y103.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 98.3,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 7,
+      "File": "Y104.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 99.5,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 8,
+      "File": "Y105.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 99.8,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 9,
+      "File": "Y106.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 70.0,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    },
+    {
+      "Case #": 10,
+      "File": "Y107.jpg",
+      "True": "Tumour",
+      "Predicted": "No Tumour (notumor)",
+      "Confidence (%)": 100.0,
+      "Reason": "Unfamiliar slice angle or intensity profile outside Main training distribution"
+    }
+  ]
+}
