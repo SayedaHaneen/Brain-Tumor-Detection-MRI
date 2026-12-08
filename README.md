@@ -112,11 +112,6 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 
 ---
 
-## 👥 Team
+## 👩‍💻 Author
 
-| Name | ID |
-| :--- | :--- |
-| **Sayeda Haneen** | `023-23-0349` |
-| **Syed Saqlain Hyder** | `023-23-0348` |
-| **Syed Adeeb Ahmed** | `CMSID3` |
-| **Munsif Ali** | `CMSID4` |
+**Sayeda Haneen** (`023-23-0349`) · [@SayedaHaneen](https://github.com/SayedaHaneen)

@@ -1,6 +1,6 @@
 # Experiment Log — Project 6: Brain Tumour Detection from MRI (Multi-class vs Binary)
 
-**Group Members:** Sayeda Haneen (`023-23-0349`) | Syed Saqlain Hyder (`023-23-0348`) | Syed Adeeb Ahmed (`CMSID3`) | Munsif Ali (`CMSID4`)  
+**Author:** Sayeda Haneen (`023-23-0349`)  
 **Main Dataset:** `masoudnickparvar/brain-tumor-mri-dataset` (Train: `4,480` | Val: `1,120` | Test: `1,600`, 4 classes)  
 **Cross-Dataset:** `navoneel/brain-mri-images-for-brain-tumor-detection` (`253` images: `yes` / `no`)
 
